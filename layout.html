@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0506">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath fill='%23f32b40' d='M20 36Q-9 11 7 5Q14 2 20 11Q26 2 33 5Q49 11 20 36'/%3E%3C/svg%3E">
+<title>Killshot — Magdalena Bay · Slowed + Reverb</title>
+<style>
+/*FONT*/
+:root{--paper:#fffaf5;--accent:#ff374b;--line:#fffbf433;--side:clamp(26px,3.75vw,92px);--gap:clamp(18px,4.3vh,60px);--mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#0b0507;color:var(--paper);font:14px/1.4 sans,Arial,sans-serif;user-select:none;-webkit-user-select:none;overscroll-behavior:none;overflow:hidden}
+#stage,main,#art,#gl{position:absolute;inset:0;width:100%;height:100%}
+#stage{touch-action:none;cursor:grab;overflow:hidden}
+#stage:active{cursor:grabbing}
+#gl,#art{display:block;pointer-events:none}
+#gl{object-fit:cover}
+main{position:fixed;overflow:hidden}
+button,a,input{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button,a{appearance:none;-webkit-appearance:none;border:none;background:none;padding:0;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+svg{height:22px;width:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round;flex:none}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--paper);outline-offset:4px}
+button,a{transition:transform .2s,background .2s,border-color .2s,color .2s,opacity .2s}
+button:active,a:active{transform:scale(.92)}
+#scrim{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#04010366,transparent 24%,transparent 65%,#0502039e 86%,#050305de)}
+header,footer,#scrim{transition:opacity .46s ease}
+.hide header,.hide footer,.hide #scrim{pointer-events:none;opacity:0}
+.hide #stage{cursor:none}
+header,footer{position:absolute;left:var(--side);right:var(--side);pointer-events:none}
+header>* , footer>*{pointer-events:auto}
+header,.artist,.buttons,.transport,.actions,.hint,.playback,.timebar,.heading,.row,.option,.download{display:flex;align-items:center}
+header{top:max(var(--gap),env(safe-area-inset-top));justify-content:space-between}
+.artist{gap:16px}
+.sigil{width:66px;height:51px;fill:currentColor;stroke:none}
+h1{font-size:14px;letter-spacing:.154em;text-transform:uppercase;line-height:1.35;margin:0 0 4px;font-weight:600}
+.artist p{margin:0;letter-spacing:.048em;color:#c7b9bb;font-size:12px}
+.buttons{gap:10px}
+.round{height:44px;width:44px;border-radius:50%;border:1px solid var(--line);background:#170e1445;backdrop-filter:blur(9px)}
+.round svg{height:19px;width:19px}
+.round:hover,.round[aria-expanded="true"]{border-color:#ffffff88;background:#ffffff19}
+.volume{position:relative;display:flex;align-items:center;gap:7px}
+.volpane{width:115px;top:50%;right:42px;height:40px;display:flex;padding:0 14px 0 8px;position:absolute;transform:translateY(-50%) translateX(8px);opacity:0;visibility:hidden;transition:.25s}
+.volume:hover .volpane,.volume:focus-within .volpane{opacity:1;transform:translateY(-50%);visibility:visible}
+input[type=range]{display:block;appearance:none;-webkit-appearance:none;height:3px;background:linear-gradient(to right,var(--paper) var(--v,85%),#ffffff35 var(--v,85%));margin:auto 0;width:100%;border-radius:8px;cursor:pointer;touch-action:none}
+input[type=range]::-webkit-slider-thumb{appearance:none;background:var(--paper);height:11px;width:11px;border-radius:50%}
+input[type=range]::-moz-range-thumb{background:var(--paper);height:11px;width:11px;border:none;border-radius:50%}
+footer{bottom:max(calc(var(--gap) - 3px),env(safe-area-inset-bottom))}
+.transport{justify-content:space-between;height:72px;position:relative;margin-bottom:clamp(8px,2vh,30px);pointer-events:none}
+.transport>*{pointer-events:auto}
+.playback{gap:21px;position:absolute;left:50%;transform:translateX(-50%)}
+.icon{width:42px;height:44px;position:relative}
+.icon svg{height:22px;width:22px}
+.icon:hover,.actions a:hover,.actions button:hover,.hint:hover{transform:scale(1.06);opacity:1}
+#play{border-radius:50%;color:#15090c;background:var(--paper);height:68px;width:68px;box-shadow:0 0 22px #fff1e51a}
+#play:hover{box-shadow:0 0 34px #fff1e532;transform:scale(1.055)}
+#play:active{transform:scale(.965)}
+#play svg{width:28px;height:28px;fill:currentColor;stroke:none}
+#restart svg{fill:currentColor;stroke:none}
+#repeat[aria-pressed=true]:after{content:"";position:absolute;bottom:2px;left:calc(50% - 2px);width:4px;height:4px;border-radius:50%;background:var(--accent);box-shadow:0 0 7px var(--accent)}
+#repeat[aria-pressed=false]{opacity:.76}
+.hint,.actions{gap:10px;font-size:13px;letter-spacing:.012em}
+.hint{color:#d3c7c8;font-size:12px;letter-spacing:.025em;height:42px}
+.hint svg{height:20px;width:17px;stroke-width:1.35}
+.actions{gap:20px}
+.actions>*{gap:9px;height:40px;opacity:.91}
+.actions>i{height:16px;width:1px;background:var(--line)}
+#lyrics svg{width:21px;height:21px}
+#lyrics[aria-pressed=false]{opacity:.48;text-decoration:line-through}
+.actions a svg:first-child{width:20px;height:20px}
+.actions a svg:last-child{width:13px;height:13px;margin-left:-4px}
+.timebar{gap:22px;font:13px var(--mono);letter-spacing:.025em;font-variant-numeric:tabular-nums}
+#end{color:#afa5aa}
+.track{height:46px;flex:1;position:relative}
+#wave{width:100%;height:100%;display:block}
+#seek{width:100%;position:absolute;inset:0;height:100%;opacity:0;margin:0}
+.track:focus-within{outline:1px solid #ffffff77;outline-offset:2px;border-radius:3px}
+#bubble{position:absolute;top:-9px;transform:translate(-50%,-100%);font:12px var(--mono);background:#21181add;backdrop-filter:blur(10px);padding:6px 9px;border:1px solid var(--line);border-radius:7px;pointer-events:none}
+#panel{position:absolute;z-index:4;top:calc(max(var(--gap),env(safe-area-inset-top)) + 62px);right:var(--side);border-radius:20px;border:1px solid var(--line);background:#130e12ed;backdrop-filter:blur(22px);box-shadow:0 16px 76px #0008;width:min(327px,calc(100% - var(--side)*2));padding:20px 23px;max-height:calc(100% - 128px);overflow-y:auto}
+.heading,.row,.option{justify-content:space-between;gap:8px}
+.heading{margin-bottom:18px;font-size:18px}
+#close{width:30px;height:30px;color:#c9bcc1}
+.row{font-size:13px;color:#d0c7ca;margin:18px 0 14px}
+#palettes{display:flex;gap:12px}
+#palettes button{width:21px;height:21px;border-radius:50%;background:var(--color);box-shadow:inset 0 0 0 1px #ffffff29}
+#palettes [aria-pressed=true]{outline:1px solid #fdf6f8;outline-offset:3px}
+#fx{height:4px;margin:0 0 20px}
+#panel .option{width:100%;border-top:1px solid #ffffff1a;padding:14px 0;font-size:13px}
+.option svg,.download svg{width:17px;height:17px}
+.download{width:100%;padding:12px;border-radius:10px;background:#ffffff13;justify-content:center;gap:9px;font-size:13px}
+.download:hover{background:#ffffff22}
+#panel small{display:block;text-align:center;color:#b5aaad;font-size:11px;margin-top:13px}
+#panel small a{text-decoration:underline;text-underline-offset:2px}
+#notice{position:absolute;bottom:25%;left:50%;transform:translateX(-50%);border-radius:12px;font-size:13px;background:#120b0ef2;box-shadow:0 0 0 1px var(--line);padding:11px 16px;text-align:center;width:max-content;max-width:87vw;pointer-events:none}
+#loading{position:absolute;inset:0;margin:auto;animation:spin 1.25s linear infinite;border:1px solid #efbac433;border-top-color:#fff;border-radius:50%;width:38px;height:38px;pointer-events:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+[hidden]{display:none!important}
+@media(max-width:850px){
+  .actions{gap:13px}.actions>i,.actions span,.actions a svg:last-child,.hint span{display:none}.actions button,.actions a,.hint{width:34px;justify-content:center}
+  .sigil{width:55px;height:46px}.artist{gap:12px}.actions a svg:first-child{width:23px;height:23px}
+}
+@media(max-width:600px){
+  :root{--side:5vw;--gap:27px}h1{font-size:11px;letter-spacing:.128em;margin-bottom:3px}.artist p{font-size:10px}.artist{gap:8px}
+  .buttons{gap:6px}.round{height:36px;width:36px}.round svg{width:16px;height:16px}
+  .sigil{width:43px;height:37px}
+  .volpane{display:none}
+  .playback{gap:9px}#play{height:60px;width:60px}
+  .hint{display:none}.actions{justify-content:space-between;width:100%;pointer-events:none}.actions>*{pointer-events:auto}
+  .timebar{gap:12px;font-size:11px}.track{height:39px}
+  .transport{margin-bottom:14px}
+  .artist{max-width:58vw} .actions a{order:-1}
+  #panel{top:calc(max(var(--gap),env(safe-area-inset-top)) + 50px)}
+}
+@media(max-width:375px){.sigil{width:35px}h1{font-size:10px}.artist p{font-size:9px}.round{height:33px;width:33px}}
+@media(max-height:600px){
+  :root{--gap:14px}.round{height:34px;width:34px}.round svg{height:16px;width:16px}.artist{gap:9px}h1{font-size:11px;margin-bottom:1px}.artist p{font-size:10px}.sigil{height:36px;width:45px}
+  .transport{height:46px;margin-bottom:5px}.playback{gap:10px}#play{height:46px;width:46px}#play svg{width:21px;height:21px}.icon svg{height:18px;width:18px}.timebar{font-size:11px;gap:12px}.track{height:26px}
+  #panel{max-height:calc(100% - 72px);top:58px}
+}
+</style>
+</head>
+<body>
+<main>
+<div id="stage" aria-label="Интерактивное сердце. Веди по экрану для поворота, удерживай для импульса."><canvas id="gl"></canvas><canvas id="art"></canvas></div>
+<div id="scrim"></div>
+<header>
+  <div class="artist">
+    <svg class="sigil" viewBox="0 0 104 76" aria-hidden="true"><defs><path id="wing" d="M53 68C42 51 8 36 19 18Q29 5 48 27Q26 10 24 27Q23 37 40 51L32 37L45 49L40 39L52 57ZM21 32Q12 24 0 0L19 16L10 3Q25 18 33 12L27 15L19 24ZM25 34L2 21L19 34L8 32Q21 39 32 42ZM35 46L18 44L42 55ZM37 23Q26 20 31 33Q28 25 39 31L52 47L48 28L47 37Z"/></defs><use href="#wing"/><use href="#wing" transform="translate(104) scale(-1 1)"/><path d="M52 1Q54 23 67 25Q54 25 52 48Q50 25 37 25Q50 23 52 1M52 51L55 60L52 76L49 60Z"/></svg>
+    <div><h1>Magdalena Bay</h1><p>Slowed + Reverb</p></div>
+  </div>
+  <div class="buttons">
+    <div class="volume">
+      <div class="volpane"><input id="volume" type="range" min="0" max="1" value=".85" step=".01" aria-label="Громкость"></div>
+      <button id="mute" class="round" title="Выключить звук (M)" aria-label="Выключить звук"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path id="audible" d="M15.7 8.7a5 5 0 010 6.6M18.8 5.5a9 9 0 010 13"/><path id="silent" d="m16 10 5 5m0-5-5 5" style="display:none"/></svg></button>
+    </div>
+    <button id="settings" class="round" title="Настройки" aria-label="Настройки" aria-expanded="false" aria-controls="panel"><svg viewBox="0 0 24 24"><path d="M3 7h4m5 0h9M3 17h9m5 0h4"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/></svg></button>
+    <button id="full" class="round" title="Во весь экран (F)" aria-label="Во весь экран"><svg viewBox="0 0 24 24"><path id="corners" d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button>
+  </div>
+</header>
+<footer>
+  <div class="transport">
+    <button class="hint" title="Удерживай мышь или палец на сцене" aria-label="Показать импульс"><svg viewBox="0 0 18 24"><rect x="2" y="1.5" width="14" height="21" rx="7"/><path d="M9 6v4" stroke-width="2"/></svg><span>Зажми для импульса</span></button>
+    <div class="playback">
+      <button id="restart" class="icon" title="В начало (R)" aria-label="В начало"><svg viewBox="0 0 24 24"><path d="M5 5q0-1 1-1h.35q1 0 1 1v14q0 1-1 1H6q-1 0-1-1zM19.5 5q0-1.9-1.63-.89L8.95 11q-1.2 1 0 2l8.92 6.89q1.63 1.01 1.63-.89z"/></svg></button>
+      <button id="play" title="Слушать (пробел)" aria-label="Слушать"><svg viewBox="0 0 28 28"><path id="playmark" d="M8 5.9Q8 3.7 10 4.7L23 12.7Q24.9 14 23 15.3L10 23.3Q8 24.3 8 22.1Z"/></svg></button>
+      <button id="repeat" class="icon" title="Повтор (L)" aria-label="Повтор" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 11V9a3 3 0 013-3h14m-3.6-3.5L20 6l-3.6 3.5M21 13v2a3 3 0 01-3 3H4m3.6 3.5L4 18l3.6-3.5" stroke-width="1.8"/></svg></button>
+    </div>
+    <div class="actions">
+      <button id="lyrics" aria-label="Текст песни" title="Текст песни (T)" aria-pressed="true"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M6 11h3m3 0h6M6 15h8m3 0h1"/></svg><span>Текст</span></button>
+      <i></i>
+      <a target="_blank" rel="noopener noreferrer" aria-label="Открыть трек в Spotify" title="Открыть трек в Spotify" href="https://open.spotify.com/track/6pdyvJQkPkwo2WoDH7tFHO"><svg viewBox="0 0 24 24" style="stroke:none;fill:currentColor"><path fill-rule="evenodd" d="M12 0a12 12 0 1 0 0 24 12 12 0 0 0 0-24M4.5 7.04c4.7-1.43 11.3-1.22 15.42 1.26 1.29.77.13 2.71-1.15 1.94-3.28-1.96-9.44-2.44-13.6-1.15-1.42.46-2.1-1.6-.67-2.05m.76 4.01c4.36-1.3 9.67-.75 13.1 1.36 1.05.65.07 2.25-1 1.6-3.01-1.83-7.7-2.37-11.59-1.17-1.17.37-1.72-1.44-.51-1.79m.65 3.77c4.26-1 7.83-.73 11.14 1.3.84.54.04 1.81-.8 1.28-2.93-1.77-6.14-2.05-10-1.1-.98.21-1.32-1.25-.34-1.48"/></svg><span>Spotify</span><svg viewBox="0 0 16 16"><path d="M3 13 13 3M4.5 3H13v8.5"/></svg></a>
+    </div>
+  </div>
+  <div class="timebar">
+    <time id="now">01:04</time><div class="track"><canvas id="wave"></canvas><input type="range" id="seek" min="0" max="28" step=".01" value="0" aria-label="Позиция в треке"><output id="bubble" hidden></output></div><time id="end">01:32</time>
+  </div>
+</footer>
+<section id="panel" hidden aria-label="Настройки визуализации">
+  <div class="heading">Визуализация<button id="close" aria-label="Закрыть"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="row">Цвет<div id="palettes">
+    <button aria-label="Рубин" title="Рубин" aria-pressed="true" style="--color:#ff2741"></button>
+    <button aria-label="Аметист" title="Аметист" aria-pressed="false" style="--color:#ad6bff"></button>
+    <button aria-label="Лёд" title="Лёд" aria-pressed="false" style="--color:#56d9ff"></button>
+    <button aria-label="Серебро" title="Серебро" aria-pressed="false" style="--color:#e6e1da"></button>
+  </div></div>
+  <label class="row" for="fx">Сила эффектов <output id="amount">100%</output></label>
+  <input id="fx" type="range" min="0" max="150" value="100" step="5" style="--v:66.67%">
+  <button class="option" id="clean">Скрыть интерфейс <svg viewBox="0 0 24 24"><path d="m3 3 18 18M8 5.5C14 3 19 8 22 12l-3 4m-3 2C10 21 5 16 2 12l3.5-4.5m4 2A3.54 3.54 0 0014.5 14"/></svg></button>
+  <button id="save" class="download"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Скачать офлайн-версию</button>
+  <a class="download" id="movie" style="margin-top:9px" href="Killshot.mp4" download="Killshot.mp4" hidden><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M10 9l5 3-5 3z"/></svg>Скачать клип · MP4</a>
+  <small><a id="source" hidden href="Killshot-source.zip" download="Killshot-source.zip">Исходники</a><span id="line" hidden> · </span>Аудио на <a target="_blank" rel="noopener noreferrer" href="https://magdalenabay.bandcamp.com/track/killshot-slowed-reverb">Bandcamp</a> · Разметка <a target="_blank" rel="noopener noreferrer" href="https://lrclib.net/api/get/9158461">LRCLIB</a></small>
+</section>
+<div id="notice" role="status" hidden></div>
+<div id="loading"></div>
+</main>
+<!--Credits--><script>/*BUNDLE*/</script>
+</body></html>
