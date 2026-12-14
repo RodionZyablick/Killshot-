@@ -73,10 +73,13 @@ export function controls(audio, opt, file) {
   }
   let lastTime = -1;
   function update(s) {
+    if (main.classList.contains('hide') && !scrubbing) return;
     if (scrubbing) s = Number(seek.value);
     else seek.value = s;
-    $('now').textContent = time(s);
-    seek.setAttribute('aria-valuetext', time(s));
+    if ($('now').textContent !== time(s)) {
+      $('now').textContent = time(s);
+      seek.setAttribute('aria-valuetext', time(s));
+    }
     if (s === lastTime && !obj.dirty) return;
     lastTime = s;
     const pos = (s / 28) * width;
@@ -85,6 +88,12 @@ export function controls(audio, opt, file) {
     for (let [x, v] of steps) {
       c.fillStyle = x < pos ? accent : x < hover ? '#f7ece9' : '#bfb4bca3';
       c.fillRect(x, Math.round((height - v) / 2), thick, v);
+    }
+    const marks = opt.pen.marks;
+    c.fillStyle = accent;
+    for (let i = 0; i < marks.length; i++) {
+      if (marks[i])
+        c.fillRect((i * width) / marks.length, 0, Math.ceil(width / marks.length), Math.max(1, 1.5 * dpr));
     }
     c.fillStyle = accent;
     c.shadowColor = accent;
@@ -95,6 +104,7 @@ export function controls(audio, opt, file) {
   function visible() {
     clearTimeout(timer);
     if (manual) return;
+    if (main.classList.contains('hide')) obj.dirty = true;
     main.classList.remove('hide');
     if (playing && panel.hidden && !scrubbing) {
       timer = setTimeout(() => {
@@ -104,6 +114,8 @@ export function controls(audio, opt, file) {
   }
   function playUI() {
     playing = !audio.paused && !audio.ended;
+    if (playing) main.classList.add('started');
+    else $('fps').textContent = '';
     $('playmark').setAttribute(
       'd',
       playing
@@ -260,11 +272,6 @@ export function controls(audio, opt, file) {
     obj.dirty = true;
   };
   fx.oninput();
-  if (/^https?:$/.test(location.protocol) && STANDALONE) {
-    $('movie').hidden = false;
-    $('source').hidden = false;
-    $('line').hidden = false;
-  }
   $('save').onclick = () => {
     const u = URL.createObjectURL(new Blob([file], { type: 'text/html;charset=utf-8' })),
       a = document.createElement('a');
@@ -287,6 +294,7 @@ export function controls(audio, opt, file) {
   }
   function release() {
     clearTimeout(timeout);
+    opt.pen.end();
     opt.power = 0;
     down = 0;
     ptr = null;
@@ -298,16 +306,21 @@ export function controls(audio, opt, file) {
     moved = false;
     origin = [e.clientX, e.clientY];
     point(e);
+    opt.pen.begin(e);
     stage.setPointerCapture(ptr);
     clearTimeout(timeout);
     timeout = setTimeout(() => {
       opt.power = 1;
     }, 138);
   };
-  stage.onpointermove = point;
+  stage.onpointermove = (e) => {
+    if (ptr !== null && ptr !== e.pointerId) return;
+    point(e);
+    if (ptr === e.pointerId && moved) opt.pen.point(e);
+  };
   stage.onpointerup = (e) => {
     if (e.pointerId !== ptr) return;
-    if (manual) {
+    if (manual && !moved && performance.now() - down < 228) {
       manual = false;
       visible();
     } else if (!moved && down && performance.now() - down < 228) toggle();
@@ -344,7 +357,8 @@ export function controls(audio, opt, file) {
       visible();
       return;
     }
-    if (e.target.tagName === 'INPUT' && e.code.startsWith('Arrow')) return;
+    if (e.target.tagName === 'SELECT' || (e.target.tagName === 'INPUT' && e.code.startsWith('Arrow')))
+      return;
     const keys = {
       Space: toggle,
       KeyF: () => $('full').click(),

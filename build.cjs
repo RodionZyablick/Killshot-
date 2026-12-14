@@ -42,8 +42,8 @@ const js = esbuild.buildSync({
   define: {
     MIST: JSON.stringify(uri('mist.webp', 'image/webp')),
     AUDIO: JSON.stringify(uri('edit.mp3', 'audio/mpeg')),
-    FALLBACK: JSON.stringify(fs.existsSync('still.webp') ? uri('still.webp', 'image/webp') : ''),
-    STANDALONE: 'false',
+    SKY: JSON.stringify(uri('sky.webp', 'image/webp')),
+    ATLAS: JSON.stringify(uri('atlas.webp', 'image/webp')),
   },
 }).outputFiles[0].text;
 const out = read('layout.html')

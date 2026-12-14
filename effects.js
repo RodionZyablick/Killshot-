@@ -12,7 +12,7 @@ const impacts = [
   26.87, 27.21,
 ];
 const explosions = [6.18, 9.69, 11.14, 11.85, 17.57, 21.14, 22.55, 23.26, 27.24];
-export function state(s, t, w, h, px, py, power, fx, active, video = false) {
+export function state(s, t, w, h, px, py, power, fx, active, video = false, cssHeight = h) {
   const n = cap((s * 60) | 0, 0, 1679),
     b = bass[n] / 255,
     a = air[n] / 255,
@@ -31,7 +31,7 @@ export function state(s, t, w, h, px, py, power, fx, active, video = false) {
     sw = sin(t * 0.74);
   let boost = power * (0.32 + 0.68 * fx);
   const intensity = active * (0.08 + b * 0.33 + voice * 0.13 + accent * 0.17 + a * 0.12) * fx;
-  const radius = min(h * (h < 560 && !video ? 0.273 : 0.294), w * 0.37),
+  const radius = min(h * (cssHeight < 570 && !video ? 0.252 : 0.294), w * 0.37),
     portrait = w / h < 0.95;
   let moveX = 0,
     yaw = -0.31 + 0.135 * sw,
@@ -80,7 +80,7 @@ export function state(s, t, w, h, px, py, power, fx, active, video = false) {
     w,
     h,
     cx: w / 2,
-    cy: h * (video ? 0.494 : h < 560 ? 0.434 : portrait ? 0.454 : 0.451),
+    cy: h * (video ? 0.494 : cssHeight < 570 ? 0.429 : portrait ? 0.454 : 0.451),
     unit: radius,
     t,
     s,
@@ -175,7 +175,7 @@ function spray(c, e) {
   const size = min(h, w * 1.7) / 840,
     drive = active * s * 0.148;
   c.save();
-  for (let i = 0; i < particles.length * (0.31 + 0.66 * min(fx, 1)); i++) {
+  for (let i = 0; i < (e.light ? 235 : particles.length) * (0.31 + 0.66 * min(fx, 1)); i++) {
     const [u, v, z, o, m, b] = particles[i],
       d = (z + t * (0.008 + b * 0.032) + drive * o) % 1;
     const scale = 0.24 + d * 1.16 + boost * 0.23 + energy * 0.05;
@@ -286,7 +286,7 @@ function grainLayer(c, w, h, t) {
 }
 export function decorate(c, e, m, drawType, lyrics) {
   const { t, s, unit: r, active, w, h, energy, fx, kick, boost, choke } = e;
-  c.clearRect(0, 0, w, h);
+
   spray(c, e);
   impactsFX(c, e);
   if (m && fx > 0) {
@@ -326,5 +326,5 @@ export function decorate(c, e, m, drawType, lyrics) {
       c.fillRect(0, 0, w, h);
     }
   }
-  grainLayer(c, w, h, fx ? t : 0);
+  if (!e.light) grainLayer(c, w, h, fx ? t : 0);
 }
